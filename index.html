@@ -182,16 +182,17 @@ const say=t=>{S.toast=t;clearTimeout(tm);tm=setTimeout(()=>{S.toast='';const e=$
 const chips=(a,vals,on)=>`<div class="chips">${vals.map(([v,l])=>`<button class="chip" data-a="${a}" data-v="${v}" aria-pressed="${on(v)}">${l}</button>`).join('')}</div>`;
 
 const WHO=[['f','이웃'],['p','인증 집사']];
-const home=()=>{const near=[...FR].sort((a,b)=>(a.d??99)-(b.d??99)),open=S.asks.filter(x=>x.st==='open');
+const home=()=>{const R=S.r||3,all=[...FR].sort((a,b)=>(a.d??999)-(b.d??999)),near=all.filter(f=>f.d!=null&&f.d<=R),open=S.asks.filter(x=>x.st==='open');
  return `<div class="top"><div class="row"><h1 class="logo grow">냥앗이</h1><button class="chip" data-a="tab" data-v="jelly">젤리 ${S.jelly}개</button></div>
- <div class="map" style="margin-top:14px"><div class="ring" style="width:94%;height:94%"></div><div class="ring" style="width:66%;height:66%"></div><div class="home">우리집</div>
- ${near.map(f=>{const k=f.d!=null?16+Math.min(f.d,10)*2.8:24+f.rk*18,a=f.a*Math.PI/180;return `<button class="pin" data-a="friend" data-v="${f.id}" aria-label="${f.n}네 ${f.cat}" style="left:${50+Math.cos(a)*k}%;top:${50+Math.sin(a)*k}%">${cat(f.c,54)}<b>${f.cat}</b></button>`}).join('')}</div></div>
- <div class="sheet pad col"><h2>우리 동네 이웃 ${near.length}명</h2>
- ${S.hasLoc?'<p class="mute">지도 한 칸은 약 3km예요. 거리는 1km 단위로 대략 알려줘요.</p>':'<div class="box col"><b>내 위치를 알려주세요</b><span class="mute">이웃과의 거리를 계산하는 데만 써요. 정확한 위치는 저장하지 않고, 다른 사람에게는 거리만 보여요.</span><button class="btn" data-a="setloc">내 위치 사용하기</button></div>'}
- ${near.length?'':'<p class="box mute">아직 이웃이 없어요. 내 고양이 탭의 초대 코드를 친구에게 보내 보세요.</p>'}
- <button class="btn o" data-a="new" ${near.length?'':'disabled'}>우리 고양이 부탁하기</button>
+ <div class="map" style="margin-top:14px"><div class="ring" style="width:94%;height:94%"><span>${R}km</span></div><div class="ring" style="width:66%;height:66%"><span>${R/2}km</span></div><div class="home">우리집</div>
+ ${near.map(f=>{const k=Math.max(14,Math.sqrt(f.d/R)*42),a=f.a*Math.PI/180;return `<button class="pin" data-a="friend" data-v="${f.id}" aria-label="${f.n}네 ${f.cat}, ${f.d}km" style="left:${50+Math.cos(a)*k}%;top:${50+Math.sin(a)*k}%">${cat(f.c,54)}<b>${f.cat} · ${f.d}km</b></button>`}).join('')}</div></div>
+ <div class="sheet pad col"><div class="row"><h2 class="grow">${R}km 안 이웃 ${near.length}명</h2>${chips('r',[[1,'1km'],[3,'3km'],[5,'5km'],[10,'10km'],[30,'30km']],v=>v===R)}</div>
+ ${S.hasLoc?'':'<div class="box col"><b>내 위치를 알려주세요</b><span class="mute">이웃과의 거리를 계산하는 데만 써요. 정확한 위치는 저장하지 않고, 다른 사람에게는 거리만 보여요.</span><button class="btn" data-a="setloc">내 위치 사용하기</button></div>'}
+ ${all.length?all.map(f=>`<button class="card row" data-a="friend" data-v="${f.id}">${cat(f.c,44)}<span class="grow"><b>${f.n}</b> <span class="mute">${f.cat}</span></span><span class="tag">${f.d!=null?f.d+'km':'위치 없음'}</span></button>`).join(''):'<p class="box mute">아직 이웃이 없어요. 내 고양이 탭의 초대 코드를 친구에게 보내 보세요.</p>'}
+ ${near.length||!all.length||!S.hasLoc?'':`<p class="mute">${R}km 안에는 아직 이웃이 없어요. 범위를 넓혀 보세요.</p>`}
+ <button class="btn o" data-a="new" ${all.length?'':'disabled'}>우리 고양이 부탁하기</button>
  <h2 style="margin-top:12px">이웃이 부탁했어요</h2>
- ${open.map(x=>{const f=fr(x.f);return `<button class="card row" data-a="ask" data-v="${x.id}">${cat(f.c)}<span class="grow"><b>${f.n}네 ${f.cat}</b><br><span class="mute">${span(x.a,x.b)} · ${x.n}회</span></span><span class="tag">젤리 +${x.n}</span></button>`}).join('')||'<p class="box mute">지금은 새 부탁이 없어요.</p>'}</div>`};
+ ${open.map(x=>{const f=fr(x.f);return `<button class="card row" data-a="ask" data-v="${x.id}">${cat(f.c)}<span class="grow"><b>${f.n}네 ${f.cat}</b><br><span class="mute">${span(x.a,x.b)} · ${x.n}회${f.d!=null?' · '+f.d+'km':''}</span></span><span class="tag">젤리 +${x.n}</span></button>`}).join('')||'<p class="box mute">지금은 새 부탁이 없어요.</p>'}</div>`};
 
 const STN={wait:'답을 기다리는 중',ok:'확정',done:'완료'};
 const care=()=>{const g=S.asks.filter(x=>x.st!=='open');
