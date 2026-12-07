@@ -24,7 +24,7 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain}
 .mute{color:var(--mute);font-size:14px}.nw{white-space:nowrap}
 .btn{display:block;width:100%;min-height:52px;border-radius:14px;background:var(--ink);color:#fff;font-weight:700;padding:0 18px}
 .btn.o{background:var(--org);color:var(--ink)}.btn.l{background:var(--pale);color:var(--ink)}.btn:disabled{background:#e9e2e3;color:#85777a;cursor:default}
-.chip{min-height:44px;padding:0 16px;border-radius:22px;background:var(--pale);font-weight:600;white-space:nowrap}
+.chip.sm{min-height:36px;padding:0 12px;font-size:13px}.h2s{font-size:16px;font-weight:800;line-height:1.3}.chip{min-height:44px;padding:0 16px;border-radius:22px;background:var(--pale);font-weight:600;white-space:nowrap}
 .chip[aria-pressed=true]{background:var(--ink);color:#fff}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .card{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:18px;padding:16px;background:#fff}
@@ -182,16 +182,24 @@ const say=t=>{S.toast=t;clearTimeout(tm);tm=setTimeout(()=>{S.toast='';const e=$
 const chips=(a,vals,on)=>`<div class="chips">${vals.map(([v,l])=>`<button class="chip" data-a="${a}" data-v="${v}" aria-pressed="${on(v)}">${l}</button>`).join('')}</div>`;
 
 const WHO=[['f','이웃'],['p','인증 집사']];
-const home=()=>{const R=S.r||3,all=[...FR].sort((a,b)=>(a.d??999)-(b.d??999)),near=all.filter(f=>f.d!=null&&f.d<=R),open=S.asks.filter(x=>x.st==='open');
- return `<div class="top"><div class="row"><h1 class="logo grow">냥앗이</h1><button class="chip" data-a="tab" data-v="jelly">젤리 ${S.jelly}개</button></div>
- <div class="map" style="margin-top:14px"><div class="ring" style="width:94%;height:94%"><span>${R}km</span></div><div class="ring" style="width:66%;height:66%"><span>${R/2}km</span></div><div class="home">우리집</div>
+const nbRow=f=>`<button class="card row" data-a="friend" data-v="${f.id}">${cat(f.c,40)}<span class="grow"><b>${f.n}</b> <span class="mute">${f.cat}</span></span><span class="tag">${f.d!=null?f.d+'km':'위치 없음'}</span></button>`;
+const home=()=>{const R=S.r||3,all=[...FR].sort((a,b)=>(a.d??999)-(b.d??999)),near=all.filter(f=>f.d!=null&&f.d<=R),open=S.asks.filter(x=>x.st==='open'),hv=S.hv||'map';
+ const hd=`<div class="row"><h1 class="logo grow">냥앗이</h1><button class="chip sm" data-a="tab" data-v="jelly">젤리 ${S.jelly}개</button></div>`;
+ const tg=`<div class="chips" style="margin-top:12px"><button class="chip sm" data-a="hv" data-v="map" aria-pressed="${hv==='map'}">주변 지도</button><button class="chip sm" data-a="hv" data-v="all" aria-pressed="${hv==='all'}">이웃 모두 보기 ${all.length}</button></div>`;
+ const locBox=S.hasLoc?'':'<div class="box col"><b>내 위치를 알려주세요</b><span class="mute">이웃과의 거리를 계산하는 데만 써요. 정확한 위치는 저장하지 않고, 다른 사람에게는 거리만 보여요.</span><button class="btn" data-a="setloc">내 위치 사용하기</button></div>';
+ if(hv==='all')return `<div class="top">${hd}${tg}</div><div class="sheet pad col"><h2 class="h2s">이웃 모두 ${all.length}명</h2><p class="mute">가까운 순이에요. 위치를 정하지 않은 이웃은 거리가 안 나와요.</p>${locBox}${all.length?all.map(nbRow).join(''):'<p class="box mute">아직 이웃이 없어요. 내 고양이 탭의 초대 코드를 친구에게 보내 보세요.</p>'}</div>`;
+ return `<div class="top">${hd}${tg}
+ <div class="map" style="margin-top:10px"><div class="ring" style="width:94%;height:94%"><span>${R}km</span></div><div class="ring" style="width:66%;height:66%"><span>${R/2}km</span></div><div class="home">우리집</div>
  ${near.map(f=>{const k=Math.max(14,Math.sqrt(f.d/R)*42),a=f.a*Math.PI/180;return `<button class="pin" data-a="friend" data-v="${f.id}" aria-label="${f.n}네 ${f.cat}, ${f.d}km" style="left:${50+Math.cos(a)*k}%;top:${50+Math.sin(a)*k}%">${cat(f.c,54)}<b>${f.cat} · ${f.d}km</b></button>`}).join('')}</div></div>
- <div class="sheet pad col"><div class="row"><h2 class="grow">${R}km 안 이웃 ${near.length}명</h2>${chips('r',[[1,'1km'],[3,'3km'],[5,'5km'],[10,'10km'],[30,'30km']],v=>v===R)}</div>
- ${S.hasLoc?'':'<div class="box col"><b>내 위치를 알려주세요</b><span class="mute">이웃과의 거리를 계산하는 데만 써요. 정확한 위치는 저장하지 않고, 다른 사람에게는 거리만 보여요.</span><button class="btn" data-a="setloc">내 위치 사용하기</button></div>'}
- ${all.length?all.map(f=>`<button class="card row" data-a="friend" data-v="${f.id}">${cat(f.c,44)}<span class="grow"><b>${f.n}</b> <span class="mute">${f.cat}</span></span><span class="tag">${f.d!=null?f.d+'km':'위치 없음'}</span></button>`).join(''):'<p class="box mute">아직 이웃이 없어요. 내 고양이 탭의 초대 코드를 친구에게 보내 보세요.</p>'}
- ${near.length||!all.length||!S.hasLoc?'':`<p class="mute">${R}km 안에는 아직 이웃이 없어요. 범위를 넓혀 보세요.</p>`}
+ <div class="sheet pad col"><div class="row"><span class="grow h2s">반경 <b id="rl">${R}km</b> · 이웃 ${near.length}명</span></div>
+ <input type="range" id="rg" min="1" max="30" step="1" value="${R}" aria-label="반경 km" style="padding:0;border:0;accent-color:#231a1c">
+ <div class="row mute" style="justify-content:space-between;font-size:12px"><span>1km</span><span>30km</span></div>
+ ${locBox}
+ ${near.slice(0,3).map(nbRow).join('')}
+ ${near.length>3?`<button class="btn l" data-a="hv" data-v="all">이웃 모두 보기</button>`:''}
+ ${near.length||!S.hasLoc||!all.length?'':`<p class="mute">${R}km 안에는 아직 이웃이 없어요. 슬라이더로 범위를 넓혀 보세요.</p>`}
  <button class="btn o" data-a="new" ${all.length?'':'disabled'}>우리 고양이 부탁하기</button>
- <h2 style="margin-top:12px">이웃이 부탁했어요</h2>
+ <h2 class="h2s" style="margin-top:8px">이웃이 부탁했어요</h2>
  ${open.map(x=>{const f=fr(x.f);return `<button class="card row" data-a="ask" data-v="${x.id}">${cat(f.c)}<span class="grow"><b>${f.n}네 ${f.cat}</b><br><span class="mute">${span(x.a,x.b)} · ${x.n}회${f.d!=null?' · '+f.d+'km':''}</span></span><span class="tag">젤리 +${x.n}</span></button>`}).join('')||'<p class="box mute">지금은 새 부탁이 없어요.</p>'}</div>`};
 
 const STN={wait:'답을 기다리는 중',ok:'확정',done:'완료'};
@@ -321,7 +329,7 @@ const A={
  tab(v){S.tab=v;S.ov=null;S.tr='';S.rx='base'},sl(v){S.sl=v;S.tr=''},untry(){S.tr=''},off(){S.tr='';delete S.eq[S.sl]},
  item(v){if(!S.own.includes(v)){S.tr=v;return}S.tr='';S.eq[IT[v][0]]=v},
  buy(){const v=S.tr,t=IT[v];if(S.yarn<t[2])return;S.yarn-=t[2];S.own.push(v);S.eq[t[0]]=v;S.tr='';feel('love');say('새로 생겼어요: '+t[1])},
- pet(){const l=['happy','love','sleep','hungry'];if(S.slp){say('쉿, 자고 있어요.');return}feel(l[(l.indexOf(S.rx)+1)%3]);nd().fun=Math.min(100,nd().fun+1);if(!S.pet){S.pet=1;S.yarn+=5;say('골골골… 털실 5개를 받았어요.')}},r(v){S.r=+v},who(v){S.who=v},fwho(v){if(F.who!==v){F.who=v;F.to=[]}},apply(){S.ap=1;say('인증을 신청했어요.')},friend(v){S.frx='base';S.ov=['friend',v]},
+ pet(){const l=['happy','love','sleep','hungry'];if(S.slp){say('쉿, 자고 있어요.');return}feel(l[(l.indexOf(S.rx)+1)%3]);nd().fun=Math.min(100,nd().fun+1);if(!S.pet){S.pet=1;S.yarn+=5;say('골골골… 털실 5개를 받았어요.')}},r(v){S.r=+v},hv(v){S.hv=v;window.scrollTo(0,0)},who(v){S.who=v},fwho(v){if(F.who!==v){F.who=v;F.to=[]}},apply(){S.ap=1;say('인증을 신청했어요.')},friend(v){S.frx='base';S.ov=['friend',v]},
  fpet(v){const f=fr(v);if(f.pro||!S.fr.includes(v)){say(f.pro?'인증 집사의 고양이는 구경만 할 수 있어요.':'아직 서먹해요. 품앗이를 마치면 친구가 돼요.');return}const l=['happy','love','sleep','hungry'];S.frx=l[(l.indexOf(S.frx)+1)%4]},
  invite(v){if(S.guest===v)S.guest='';else{S.guest=v;S.ov=null;S.tab='room'}},
  befriend(v,t){if(fr(v).pro||S.fr.includes(v))return;S.fr.push(v);S.got=t;S.toast='';S.ov=['newfr',v]},ask(v){S.ov=['ask',v]},
@@ -356,7 +364,7 @@ async send(){if(!S.me.id){say('고양이를 먼저 저장해 주세요.');render
  copy(){navigator.clipboard?.writeText(MYCODE).then(()=>{say('초대 코드를 복사했어요.');render()},()=>{say('코드를 길게 눌러 복사해 주세요.');render()})},
  reset(){S=init();last='';say('처음으로 돌아왔어요.')}};
 $.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;A[b.dataset.a](b.dataset.v);render()});
-$.addEventListener('input',e=>{if(e.target.id==='ci')S.dr=e.target.value;if(e.target.id==='mn')S.mk.name=e.target.value;if(e.target.id==='jn')S.who2=e.target.value;if(e.target.id==='jc')S.jc=e.target.value;if(e.target.id==='ja')S.ja=e.target.value;if(e.target.id==='ad')S.addr=e.target.value;if(e.target.id==='nt')S.me.note=e.target.value});
+$.addEventListener('input',e=>{if(e.target.id==='rg'){S.r=+e.target.value;const l=document.getElementById('rl');if(l)l.textContent=S.r+'km'}if(e.target.id==='ci')S.dr=e.target.value;if(e.target.id==='mn')S.mk.name=e.target.value;if(e.target.id==='jn')S.who2=e.target.value;if(e.target.id==='jc')S.jc=e.target.value;if(e.target.id==='ja')S.ja=e.target.value;if(e.target.id==='ad')S.addr=e.target.value;if(e.target.id==='nt')S.me.note=e.target.value});
 const shrink=async file=>{const u=URL.createObjectURL(file);try{const m=new Image();m.src=u;await m.decode();const k=Math.min(1,900/Math.max(m.naturalWidth,m.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(m.naturalWidth*k));c.height=Math.max(1,Math.round(m.naturalHeight*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(m,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.75)}finally{URL.revokeObjectURL(u)}};
 $.addEventListener('change',async e=>{if(e.target.id!=='pf'||S.ov?.[0]!=='chat')return;const v=S.ov[1],l=[...e.target.files].slice(0,5);e.target.value='';let ok=0;for(const q of l){try{post(v,{w:'me',p:await shrink(q)});ok++}catch(err){post(v,{w:'sys',t:'이 사진은 열 수 없어요. 다른 사진을 골라 주세요.'})}}if(ok){reply(v);save()}});
 $.addEventListener('keydown',e=>{if(e.target.id==='ci'&&e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();A.send1();render();return}if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('g[data-a]')){e.preventDefault();A[e.target.dataset.a](e.target.dataset.v);render()}});
@@ -413,7 +421,7 @@ const AF=async()=>{const{data:{session}}=await SB.auth.getSession();if(!session)
  if(S.cats[0]?.id)S.ov=null;else{S.cats=[{cat:'',c:mk({...PRE.cheese}),note:''}];S.ci=0;S.mk={c:{...S.me.c},name:'',tab:'pre',join:1};S.ov=['maker']}
  render();loadCode()};
 SB.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'){SEEN.clear();try{localStorage.removeItem('nyangasi')}catch(e){}MYCODE='';S=init();last='';S.ov=['login'];render()}});
-$.addEventListener('change',e=>{if(e.target.id==='nt')syncCats();if(e.target.id==='ad')saveAddr()});
+$.addEventListener('change',e=>{if(e.target.id==='rg')render();if(e.target.id==='nt')syncCats();if(e.target.id==='ad')saveAddr()});
 setInterval(()=>{if(S.uid&&document.visibilityState==='visible')pollMsgs()},5000);
 setInterval(async()=>{if(S.uid&&!S.ov&&['home','care','jelly'].includes(S.tab)&&document.visibilityState==='visible'){if(await loadLive())render()}},20000);
 S.ov=['load'];render();AF();
