@@ -54,7 +54,7 @@ svg.cat{display:block;flex:none}
 .ring span{position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);background:var(--pink);padding:0 6px;font-size:13px;font-weight:600;white-space:nowrap}
 .pin{z-index:1;position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;transition:left .35s,top .35s}
 .pin b{background:#fff;border-radius:8px;padding:0 7px;font-size:13px;margin-top:-4px;white-space:nowrap}
-.home{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--ink);color:#fff;border-radius:50%;width:44px;height:44px;display:grid;place-items:center;font-size:13px;font-weight:700}
+.home{z-index:2;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;pointer-events:none}.home b{background:var(--ink);color:#fff;border-radius:8px;padding:0 7px;font-size:12px;margin-top:-4px;white-space:nowrap}
 .sheet{position:relative;margin-top:-22px;border-radius:24px 24px 0 0;background:#fff}
 nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:#fff;padding-bottom:env(safe-area-inset-bottom,0)}
 nav button{min-height:60px;font-size:13px;font-weight:600;color:var(--mute);display:grid;place-items:center;align-content:center;gap:2px}
@@ -188,11 +188,11 @@ const home=()=>{const all=[...FR].sort((a,b)=>(a.d??999)-(b.d??999)),hv=S.hv||'m
  const tg=hv==='all'?`<div class="chips" style="margin-top:12px"><button class="chip sm" data-a="hv" data-v="map">← 주변 지도</button></div>`:'';
  const locBox=S.hasLoc?'':'<div class="box col"><b>우리집 위치를 정해 주세요</b><span class="mute">이웃과의 거리를 계산하는 데만 써요. 다른 사람에게는 거리만 보여요.</span><button class="btn" data-a="tab" data-v="me">내 고양이 탭에서 정하기</button></div>';
  if(hv==='all')return `<div class="top">${hd}${tg}
- <div class="map" style="margin-top:10px"><div class="ring" style="width:94%;height:94%"><span>${R}km</span></div><div class="ring" style="width:66%;height:66%"><span>${R/2}km</span></div><div class="home">우리집</div>
+ <div class="map" style="margin-top:10px"><div class="ring" style="width:94%;height:94%"><span>${R}km</span></div><div class="ring" style="width:66%;height:66%"><span>${R/2}km</span></div><div class="home">${cat(S.me.c,54)}<b>우리집</b></div>
  ${near.map(f=>{const k=Math.max(14,Math.sqrt(f.d/R)*42),a=f.a*Math.PI/180;return `<button class="pin" data-a="friend" data-v="${f.id}" aria-label="${f.n}네 ${f.cat}, ${f.d}km" style="left:${50+Math.cos(a)*k}%;top:${50+Math.sin(a)*k}%">${cat(f.c,54)}<b>${f.cat} · ${f.d}km</b></button>`}).join('')}</div></div>
  <div class="sheet pad col"><h2 class="h2s">이웃 모두 ${all.length}명</h2><p class="mute">가까운 순이에요. 지도는 가장 먼 이웃까지 보이게 맞췄어요. 위치를 정하지 않은 이웃은 목록에만 나와요.</p>${locBox}${all.length?all.map(nbRow).join(''):'<p class="box mute">아직 이웃이 없어요. 내 고양이 탭의 초대 코드를 친구에게 보내 보세요.</p>'}</div>`;
  return `<div class="top">${hd}${tg}
- <div class="map" style="margin-top:10px"><div class="ring" style="width:94%;height:94%"><span>${R}km</span></div><div class="ring" style="width:66%;height:66%"><span>${R/2}km</span></div><div class="home">우리집</div>
+ <div class="map" style="margin-top:10px"><div class="ring" style="width:94%;height:94%"><span>${R}km</span></div><div class="ring" style="width:66%;height:66%"><span>${R/2}km</span></div><div class="home">${cat(S.me.c,54)}<b>우리집</b></div>
  ${near.map(f=>{const k=Math.max(14,Math.sqrt(f.d/R)*42),a=f.a*Math.PI/180;return `<button class="pin" data-a="friend" data-v="${f.id}" aria-label="${f.n}네 ${f.cat}, ${f.d}km" style="left:${50+Math.cos(a)*k}%;top:${50+Math.sin(a)*k}%">${cat(f.c,54)}<b>${f.cat} · ${f.d}km</b></button>`}).join('')}</div></div>
  <div class="sheet pad col"><div class="row"><span class="grow h2s">반경 <b id="rl">${R}km</b> · 이웃 ${near.length}명</span></div>
  <div class="row" style="gap:12px"><div style="flex:2;min-width:0"><input type="range" id="rg" min="1" max="30" step="1" value="${R}" aria-label="반경 km" style="padding:0;border:0;accent-color:#231a1c"><div class="row mute" style="justify-content:space-between;font-size:12px"><span>1km</span><span>30km</span></div></div><button class="chip sm nw" style="flex:1;min-width:0;padding:0 6px" data-a="hv" data-v="all">이웃 모두 보기 ${all.length}</button></div>
