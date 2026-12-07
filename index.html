@@ -316,6 +316,7 @@ const render=()=>{const ms=$.querySelector('.mt')?.scrollLeft||0,key=S.tab+'|'+(
 const tog=(l,v)=>l.includes(v)?l.splice(l.indexOf(v),1):l.push(v);
 let gi;
 const A={
+ skip(){S.ov=null},
  zoom(v){S.zm=S.zm==null?+v:null},
  chat(v){S.zm=null;S.dr='';S.tray=0;S.un[v]=0;S.ov=['chat',v]},tray(){S.tray=S.tray?0:1},
  say1(m){const v=S.ov[1],c=S.chatId[v];if(!c){say('아직 채팅이 열리지 않았어요.');return}SB.from('messages').insert(m.s?{chat_id:c,sticker:m.s}:{chat_id:c,body:m.t}).select('id').single().then(({data,error})=>{if(error){say('보내지 못했어요.');render();return}SEEN.add(data.id);post(v,m)})},quick(t){A.say1({w:'me',t})},sticker(k){S.tray=0;A.say1({w:'me',s:[{...S.me.c},k]})},
